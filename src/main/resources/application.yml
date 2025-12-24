@@ -1,0 +1,22 @@
+server:
+  port: 8082 # Porta diversa dall'Order Service
+
+spring:
+  docker:
+    compose:
+      enabled: false
+  application:
+    name: payment-service
+  cloud:
+    stream:
+      function:
+        definition: processPayment # Deve corrispondere al nome del @Bean
+      bindings:
+        processPayment-in-0:
+          destination: order-topic      # Legge da dove Order scrive
+          group: payment-group          # Per evitare di perdere messaggi se il MS è offline
+        processPayment-out-0:
+          destination: payment-topic    # Scrive dove Order ascolta
+      kafka:
+        binder:
+          brokers: localhost:9092       # Indirizzo del broker Kafka su Docker
